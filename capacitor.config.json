@@ -1,0 +1,8 @@
+{
+  "appId": "vn.naunau.admin",
+  "appName": "Nấu Nấu Admin",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#020617"
+  }
+}

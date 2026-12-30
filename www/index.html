@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMzE1MDE1NjAyNjQ4MDc2MjY2MCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzNhZTNkOGJlYzdhZGU5NDBfbmF1bmF1X2FkbWluLmh0bWwtMjIyIn0sImV4cCI6MTc5ODYwMDk4MCwiaWF0IjoxNzk4NTk3MzgwLCJhbGciOiJSUzI1NiJ9.ZmoQIMQvIH0Tyv_9ZXHMRCQeY66TX8SYZmeMD1-bHo6oIcKCWUV0HdCeBaRW1EXrCkIKuItp7G-6yRoVsP2wdk1VK8wCxB6YR4tMk5TsxdCzqX8BIRk7qSVb87HL8rJzZSyEpbKZpZgO4HIifM5yLJu-Fc7jb2RgK-NdcL98kRI5J3dlQJa01HwtZAHWXjDesqzD-2GZ0JJVDRL1rCzcWslgfcsoi3uTDXMTeJmETDh9Teo6jbxYyHEIJxg0RU-Y5wum5faqBGM1qqAkcpWrnngcxfB_ntP2OV2Z5Ppi4HZkUx4yJ66qBy5djDg0ZL0ZoUsiuuNoO82ppZnI1el1kw","c_3ae3d8bec7ade940_naunau_admin.html-222")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Nấu Nấu Admin — Quản Trị Chủ App &amp; Xuất APK</title>
+
+  <!-- PWA & Mobile Meta -->
+  <meta name="theme-color" content="#059669">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Nấu Admin">
+  <link id="admin-icon-link" rel="icon" type="image/png" href="https://placehold.co/192x192/059669/ffffff?text=Admin">
+
+  <!-- Vietnamese Typography (Synchronized with Customer App) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Baloo 2"', '"Be Vietnam Pro"', 'sans-serif'],
+            sans: ['"Be Vietnam Pro"', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Tone.js Audio Feedback -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js" crossorigin="anonymous"></script>
+  <!-- JSZip for 1-Click Complete APK Build Project Packaging -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
+  <!-- QR Code Generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Be Vietnam Pro', 'Inter', sans-serif; color: #f1f5f9;
+    }
+    .font-display { font-family: 'Baloo 2', 'Be Vietnam Pro', sans-serif; letter-spacing: -0.015em; }
+    .admin-stage {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.24), transparent 40%),
+        radial-gradient(circle at 86% 84%, rgba(245, 158, 11, 0.16), transparent 42%),
+        linear-gradient(155deg, #040d0a 0%, #071914 55%, #020617 100%);
+    }
+    .mobile-scroll { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+    .mobile-scroll::-webkit-scrollbar { width: 3px; }
+    .mobile-scroll::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.3); border-radius: 99px; }
+    .tap-btn { position: relative; overflow: hidden; transition: transform 0.15s ease, opacity 0.15s ease; }
+    .tap-btn:active { transform: scale(0.96); }
+    @keyframes popIn { 0% { transform: scale(0.9) translateY(6px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+    @keyframes steamRise { 0% { transform: translateY(3px); opacity: 0; } 45% { opacity: 0.8; } 100% { transform: translateY(-14px); opacity: 0; } }
+    .anim-pop { animation: popIn 0.24s cubic-bezier(.22, 1, .36, 1) forwards; }
+    .steam-1 { animation: steamRise 2.1s ease-in-out infinite; }
+    .steam-2 { animation: steamRise 2.1s ease-in-out 0.65s infinite; }
+    .steam-3 { animation: steamRise 2.1s ease-in-out 1.3s infinite; }
+    #admin-qr img, #admin-qr canvas { margin: 0 auto; border-radius: 12px; background: #fff; padding: 6px; }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Be Vietnam Pro", Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.left-3{left:0.75rem}.left-6{left:1.5rem}.right-3{right:0.75rem}.top-1\/2{top:50%}.top-12{top:3rem}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.mr-1\.5{margin-right:0.375rem}.flex{display:flex}.hidden{display:none}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-12{height:3rem}.h-2{height:0.5rem}.h-\[100dvh\]{height:100dvh}.w-1\.5{width:0.375rem}.w-12{width:3rem}.w-2{width:0.5rem}.w-60{width:15rem}.w-full{width:100%}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.select-none{-webkit-user-select:none;user-select:none}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.overflow-hidden{overflow:hidden}.rounded-2xl{border-radius:1rem}.rounded-\[28px\]{border-radius:28px}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-emerald-700\/40{border-color:rgb(4 120 87 / 0.4)}.border-emerald-700\/50{border-color:rgb(4 120 87 / 0.5)}.border-emerald-900\/40{border-color:rgb(6 78 59 / 0.4)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-950{--tw-bg-opacity:1;background-color:rgb(2 44 34 / var(--tw-bg-opacity, 1))}.bg-emerald-950\/70{background-color:rgb(2 44 34 / 0.7)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-emerald-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-teal-500{--tw-gradient-to:#14b8a6 var(--tw-gradient-to-position)}.p-4{padding:1rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.pt-1{padding-top:0.25rem}.font-display{font-family:"Baloo 2", "Be Vietnam Pro", sans-serif}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}@media (min-width: 640px){.sm\:h-\[856px\]{height:856px}.sm\:max-h-\[95vh\]{max-height:95vh}.sm\:w-\[412px\]{width:412px}.sm\:rounded-\[46px\]{border-radius:46px}.sm\:border-\[9px\]{border-width:9px}.sm\:border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.sm\:p-3{padding:0.75rem}.sm\:shadow-\[0_30px_90px_rgba\(0\2c 0\2c 0\2c 0\.6\)\]{--tw-shadow:0 30px 90px rgba(0,0,0,0.6);--tw-shadow-colored:0 30px 90px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}}@media (min-width: 1280px){.xl\:flex{display:flex}}</style></head>
+<body class="admin-stage flex items-center justify-center sm:p-3 select-none">
+
+  <!-- Desktop Owner Summary Side Card -->
+  <aside class="hidden xl:flex fixed left-6 top-1/2 -translate-y-1/2 w-60 flex-col gap-3 p-4 rounded-[28px] bg-slate-900/90 backdrop-blur-xl shadow-2xl border border-emerald-700/40 z-10">
+    <div class="flex items-center gap-3">
+      <div id="desk-admin-logo" class="w-12 h-12 shrink-0"></div>
+      <div class="leading-tight">
+        <div class="font-display text-xl font-extrabold text-emerald-300">Nấu Admin</div>
+        <div class="text-[10px] font-bold text-slate-400">Trung tâm chủ app</div>
+      </div>
+    </div>
+    <p class="text-[11px] text-slate-300 leading-relaxed">
+      Quản trị đồng bộ thời gian thực với <b>naunau_khach.html</b>. Hỗ trợ <b>đóng gói ZIP dự án APK tự động build</b> trên GitHub Actions miễn phí!
+    </p>
+    <button onclick="Store.tab='build'; Views.render();" class="tap-btn w-full py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 text-xs font-extrabold shadow-lg">
+      <i class="fa-brands fa-android mr-1.5"></i>Mở Xưởng Xuất APK
+    </button>
+    <div id="desk-sync-pill" class="flex items-center gap-2 text-[10px] font-bold text-emerald-300 bg-emerald-950/70 px-3 py-1.5 rounded-xl border border-emerald-700/50">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Đồng bộ sẵn sàng</span>
+    </div>
+  </aside>
+
+  <!-- VERTICAL EXECUTIVE PORTRAIT CHASSIS -->
+  <div class="relative w-full h-[100dvh] sm:w-[412px] sm:h-[856px] sm:max-h-[95vh] bg-slate-950 sm:rounded-[46px] sm:border-[9px] sm:border-slate-800 sm:shadow-[0_30px_90px_rgba(0,0,0,0.6)] flex flex-col overflow-hidden">
+
+    <!-- Status Bar -->
+    <header class="shrink-0 h-10 px-4 pt-1 flex items-center justify-between bg-slate-950/90 border-b border-emerald-900/40 text-[11px] font-bold">
+      <span id="adm-clock" class="tabular-nums text-slate-300">18:25</span>
+      <span class="px-3 py-1 rounded-full bg-emerald-950 border border-emerald-700/50 text-emerald-300 text-[10px] flex items-center gap-1.5">
+        <span id="adm-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="adm-sync-label">Nấu Nấu Admin</span>
+      </span>
+      <span class="text-[10px] text-emerald-400 font-extrabold">v3.0</span>
+    </header>
+
+    <!-- Main Viewport -->
+    <main id="admin-root" class="flex-1 flex flex-col overflow-hidden relative"></main>
+
+    <!-- Modal Layer -->
+    <div id="modal-layer" class="hidden absolute inset-0 z-40"></div>
+
+    <!-- Toast Layer -->
+    <div id="toast-layer" class="absolute top-12 left-3 right-3 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Hidden File Input for Bundling Customer App HTML into APK ZIP -->
+    <input id="bundle-khach-input" type="file" accept=".html,.htm" class="hidden">
+    <input id="backup-import-input" type="file" accept=".json" class="hidden">
+  </div>
+
+<script>
+/* ============================================================================
+   NẤU NẤU ADMIN — STANDALONE OWNER SUITE & APK PROJECT PACKAGER (v3.0)
+   - Synchronized in real time with naunau_khach.html (BroadcastChannel +
+     Firebase Firestore strictly Rules 1/2/3 + Cross-Device JSON Sync Code)
+   - ZERO localStorage usage!
+   - JSZip 1-Click Complete Android/APK Project Packager:
+     Exports ready-to-build ZIP containing index.html (with baked remoteConfig
+     & APK links), manifest.json, sw.js, icon-192.png, icon-512.png,
+     capacitor.config.json, package.json, assetlinks.json, and an automatic
+     GitHub Actions CI workflow (.github/workflows/build-apk.yml) that compiles
+     a REAL installable .APK in the cloud without needing Android Studio!
+   ============================================================================ */
+
+window.__ADMIN_PRISTINE_SOURCE__ = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+const Utils = {
+  esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); },
+  norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim(); },
+  normId(s) { const x = String(s || '').trim().toLowerCase(); return x.includes('@') ? x : x.replace(/[\s.\-()]/g, ''); },
+  nowTime() { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; },
+  copy(text) {
+    try {
+      const ta = document.createElement('textarea'); ta.value = text;
+      ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch (e) { return false; }
+  },
+  downloadBlob(filename, blob) {
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = u; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000);
+  },
+  isHttp(u) { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' || x.protocol === 'http:'; } catch (e) { return false; } }
+};
+
+/* Shield-Pot Brand Artwork & High-Res PNG Icon Generator */
+const BrandArt = {
+  logoSVG(variant = 'admin', size = 48) {
+    const adm = variant === 'admin';
+    const uid = `adm_${variant}_${Math.floor(Math.random() * 9999)}`;
+    return `
+      <svg viewBox="0 0 128 128" width="${size}" height="${size}" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${adm ? '#10b981' : '#fb923c'}"/><stop offset="100%" stop-color="${adm ? '#064e3b' : '#c2410c'}"/></linearGradient></defs>
+        <rect x="4" y="4" width="120" height="120" rx="32" fill="url(#${uid})" />
+        <g stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.9">
+          <path class="steam-1" d="M44 46 C40 38, 48 34, 44 26"/><path class="steam-2" d="M64 42 C60 32, 69 27, 64 17"/><path class="steam-3" d="M84 46 C80 38, 88 34, 84 26"/>
+        </g>
+        <rect x="27" y="60" width="74" height="44" rx="20" fill="${adm ? '#ecfdf5' : '#fff7ed'}" />
+        <rect x="24" y="54" width="80" height="11" rx="5.5" fill="${adm ? '#f59e0b' : '#ea580c'}" />
+        <circle cx="64" cy="49" r="6.5" fill="#fbbf24" />
+        <circle cx="50" cy="80" r="4" fill="#3f1d0b"/><circle cx="78" cy="80" r="4" fill="#3f1d0b"/>
+        <path d="M55 86 Q64 95 73 86" stroke="${adm ? '#065f46' : '#c2410c'}" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+        ${adm ? `<g transform="translate(82,74)"><path d="M18 0 L34 6 V20 C34 30 26 38 18 42 C10 38 2 30 2 20 V6 Z" fill="#f59e0b" stroke="#064e3b" stroke-width="3"/><path d="M11 20 L16 25 L26 14" stroke="#064e3b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>` : ''}
+      </svg>`;
+  },
+
+  makeIconBlob(variant = 'main', size = 512) {
+    return new Promise(resolve => {
+      const c = document.createElement('canvas'); c.width = size; c.height = size;
+      const ctx = c.getContext('2d'); const s = size / 128; const adm = variant === 'admin';
+      const g = ctx.createLinearGradient(0, 0, size, size);
+      if (adm) { g.addColorStop(0, '#10b981'); g.addColorStop(1, '#064e3b'); } else { g.addColorStop(0, '#fb923c'); g.addColorStop(1, '#c2410c'); }
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(0, 0, size, size, 28 * s); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 4.6 * s; ctx.lineCap = 'round';
+      [[44, 44, 44, 24], [64, 40, 64, 15], [84, 44, 84, 24]].forEach(([x1, y1, x2, y2]) => {
+        ctx.beginPath(); ctx.moveTo(x1 * s, y1 * s); ctx.bezierCurveTo((x1 - 5) * s, (y1 - 6) * s, (x2 + 6) * s, (y2 + 6) * s, x2 * s, y2 * s); ctx.stroke();
+      });
+      ctx.fillStyle = adm ? '#ecfdf5' : '#fff7ed'; ctx.beginPath(); ctx.roundRect(27 * s, 58 * s, 74 * s, 44 * s, 19 * s); ctx.fill();
+      ctx.fillStyle = adm ? '#f59e0b' : '#ea580c'; ctx.beginPath(); ctx.roundRect(23 * s, 52 * s, 82 * s, 11 * s, 5.5 * s); ctx.fill();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(64 * s, 47 * s, 6.5 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3f1d0b'; ctx.beginPath(); ctx.arc(50 * s, 78 * s, 4.2 * s, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(78 * s, 78 * s, 4.2 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = adm ? '#065f46' : '#c2410c'; ctx.lineWidth = 3.5 * s;
+      ctx.beginPath(); ctx.moveTo(55 * s, 84 * s); ctx.quadraticCurveTo(64 * s, 94 * s, 73 * s, 84 * s); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = `800 ${13 * s}px "Be Vietnam Pro", sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText(adm ? 'NẤU ADMIN' : 'NẤU NẤU', size / 2, 118 * s);
+      c.toBlob(b => resolve(b), 'image/png');
+    });
+  }
+};
+
+/* Subtle Synth Audio Feedback */
+const SFX = {
+  synth: null,
+  async play(freq = 'E5', dur = '32n') {
+    try {
+      if (typeof Tone === 'undefined') return;
+      if (Tone.context.state !== 'running') await Tone.start();
+      if (!this.synth) { this.synth = new Tone.Synth({ oscillator: { type: 'triangle' } }).toDestination(); this.synth.volume.value = -12; }
+      this.synth.triggerAttackRelease(freq, dur);
+    } catch (e) {}
+  }
+};
+
+/* Admin Store */
+const Store = {
+  unlocked: false,
+  pin: '1234',
+  tab: 'overview',          // overview | users | content | build | system
+  userFilter: 'all',        // all | active | banned
+  userQuery: '',
+  syncMode: 'tabsync',
+  syncEvents: 0,
+  bundledKhachHtml: null,
+  bundledKhachName: '',
+
+  remoteConfig: {
+    version: '3.0.0',
+    versionCode: 3,
+    coinMultiplier: 1,
+    dailyBonus: 30,
+    requireWhitelist: true,
+    maintenance: false,
+    maintenanceMsg: 'Hệ thống đang cập nhật thêm món ngon mới, bạn quay lại sau ít phút nhé!',
+    mainApkUrl: '',
+    adminApkUrl: '',
+    webPwaUrl: '',
+    mainPackageId: 'vn.naunau.khach',
+    adminPackageId: 'vn.naunau.admin'
+  },
+
+  announcement: { id: 'ann_30', text: 'Chào mừng tới Nấu Nấu v3.0 — hơn 3.000 công thức mới & Tủ lạnh thông minh!', color: 'orange' },
+
+  whitelist: [
+    { id: 'wl_1', contact: 'minhanh@gmail.com', note: 'Thành viên ưu tiên', addedAt: 'Hôm nay' },
+    { id: 'wl_2', contact: '0901234567', note: 'Thành viên đã duyệt', addedAt: 'Hôm nay' }
+  ],
+  pendingRequests: [
+    { id: 'req_1', name: 'Mai Anh', contact: 'maianh.bep@gmail.com', type: 'email', time: '5 phút trước' },
+    { id: 'req_2', name: 'Quốc Bảo', contact: '0988776655', type: 'phone', time: '18 phút trước' }
+  ],
+  accounts: [
+    { id: 'u_ba', name: 'Cô Ba Miền Tây', contact: 'coba@naunau.vn', title: 'Vua Kho Tộ', coins: 680, xp: 450, banned: false },
+    { id: 'u_minh', name: 'Minh Phở Hà Nội', contact: 'minh@naunau.vn', title: 'Cao Thủ Nước Dùng', coins: 960, xp: 680, banned: false },
+    { id: 'u_lan', name: 'Lan Trà Chiều', contact: 'lan@naunau.vn', title: 'Bậc Thầy Pha Chế', coins: 450, xp: 290, banned: false },
+    { id: 'u_huy', name: 'Huy BBQ', contact: 'huy@naunau.vn', title: 'Vua Nướng Than', coins: 530, xp: 340, banned: false }
+  ],
+  communityPosts: [
+    { id: 'p1', authorName: 'Cô Ba Miền Tây', score: 94, caption: 'Cá lóc kho tộ sánh bóng chuẩn miền Tây!' },
+    { id: 'p2', authorName: 'Minh Phở Hà Nội', score: 97, caption: 'Tô phở sáng trong vắt nóng hổi.' },
+    { id: 'p3', authorName: 'Lan Trà Chiều', score: 92, caption: 'Trà đào cam sả giảm 30% ngọt cực mát.' }
+  ],
+  auditLog: [
+    { time: Utils.nowTime(), msg: 'Khởi động bảng quản trị Nấu Nấu Admin v3.0' }
+  ],
+  weeklyStats: [
+    { day: 'T2', cooks: 42 }, { day: 'T3', cooks: 58 }, { day: 'T4', cooks: 51 },
+    { day: 'T5', cooks: 74 }, { day: 'T6', cooks: 89 }, { day: 'T7', cooks: 112 }, { day: 'CN', cooks: 98 }
+  ],
+
+  log(msg) {
+    this.auditLog.unshift({ time: Utils.nowTime(), msg });
+    if (this.auditLog.length > 40) this.auditLog.pop();
+  }
+};
+
+/* Real-Time Sync Engine (Zero localStorage!) */
+const Sync = {
+  ch: null, db: null, fs: null, authUser: null,
+  appId: (typeof __app_id !== 'undefined' && __app_id) ? __app_id : 'naunau-app-v3',
+
+  async init() {
+    try {
+      if ('BroadcastChannel' in window) {
+        this.ch = new BroadcastChannel('naunau_live_sync_v3');
+        this.ch.onmessage = e => this.onMsg(e.data);
+        Store.syncMode = 'tabsync';
+      }
+    } catch (e) {}
+
+    try {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        const appM = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+        const authM = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+        const fsM = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+        const app = appM.initializeApp(cfg);
+        const auth = authM.getAuth(app);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await authM.signInWithCustomToken(auth, __initial_auth_token);
+        else await authM.signInAnonymously(auth);
+        this.authUser = auth.currentUser;
+        if (!this.authUser) return;
+        this.db = fsM.getFirestore(app); this.fs = fsM;
+        Store.syncMode = 'cloud';
+        this.subscribe();
+      }
+    } catch (e) {}
+    UI.updateSyncUI();
+  },
+  pubCol(n) { return this.fs.collection(this.db, 'artifacts', this.appId, 'public', 'data', n); },
+  pubDoc(n, id) { return this.fs.doc(this.db, 'artifacts', this.appId, 'public', 'data', n, id); },
+  subscribe() {
+    const onErr = () => {};
+    this.fs.onSnapshot(this.pubCol('pendingRequests'), s => {
+      const a = []; s.forEach(d => a.push({ id: d.id, ...d.data() }));
+      Store.pendingRequests = a; Store.syncEvents++; UI.updateSyncUI(); Views.render();
+    }, onErr);
+    this.fs.onSnapshot(this.pubCol('accounts'), s => {
+      s.forEach(d => {
+        const rem = { id: d.id, ...d.data() };
+        const i = Store.accounts.findIndex(x => x.id === rem.id);
+        if (i === -1) Store.accounts.push(rem); else Object.assign(Store.accounts[i], rem);
+      });
+      Store.syncEvents++; UI.updateSyncUI(); if (Store.tab === 'users') Views.render();
+    }, onErr);
+  },
+  send(type, payload) {
+    Store.syncEvents++;
+    try { if (this.ch) this.ch.postMessage({ type, payload, ts: Date.now() }); } catch (e) {}
+    UI.updateSyncUI();
+  },
+  onMsg(msg) {
+    if (!msg?.type) return;
+    Store.syncEvents++;
+    if (msg.type === 'PENDING_ADD') {
+      if (!Store.pendingRequests.some(r => Utils.normId(r.contact) === Utils.normId(msg.payload.contact))) {
+        Store.pendingRequests.unshift(msg.payload);
+        Store.log(`Yêu cầu đăng ký mới từ ${msg.payload.contact}`);
+        UI.toast(`🔔 Có yêu cầu duyệt mới: ${msg.payload.name}`, 'info');
+      }
+    } else if (msg.type === 'ACCOUNT_UPSERT') {
+      const i = Store.accounts.findIndex(a => a.id === msg.payload.id);
+      if (i === -1) Store.accounts.push(msg.payload); else Object.assign(Store.accounts[i], msg.payload);
+    } else if (msg.type === 'POST_UPSERT') {
+      Store.communityPosts.unshift({ id: msg.payload.id, authorName: 'Thành viên', score: msg.payload.score, caption: msg.payload.caption });
+    }
+    UI.updateSyncUI(); Views.render();
+  },
+  async pushConfig() {
+    this.send('CONFIG_SYNC', Store.remoteConfig);
+    if (this.db && this.authUser) try { await this.fs.setDoc(this.pubDoc('announcements', 'remote_config'), Store.remoteConfig); } catch (e) {}
+  },
+  async pushWhitelist() {
+    this.send('WHITELIST_SYNC', Store.whitelist);
+    if (this.db && this.authUser) try { for (const w of Store.whitelist) await this.fs.setDoc(this.pubDoc('whitelist', w.id), w); } catch (e) {}
+  },
+  async pushAnnouncement() {
+    this.send('ANNOUNCEMENT_SYNC', Store.announcement);
+    if (this.db && this.authUser) try { await this.fs.setDoc(this.pubDoc('announcements', 'banner'), Store.announcement); } catch (e) {}
+  },
+  async pushAccount(acc) {
+    this.send('ACCOUNT_UPSERT', acc);
+    if (this.db && this.authUser) try { await this.fs.setDoc(this.pubDoc('accounts', acc.id), acc); } catch (e) {}
+  },
+  async pushCustomRecipe(rec) {
+    this.send('RECIPE_ADD', rec);
+    if (this.db && this.authUser) try { await this.fs.setDoc(this.pubDoc('customRecipes', rec.id), rec); } catch (e) {}
+  },
+  async deletePost(id) {
+    this.send('POST_DELETE', id);
+    if (this.db && this.authUser) try { await this.fs.deleteDoc(this.pubDoc('communityPosts', id)); } catch (e) {}
+  }
+};
+
+/* ============================================================================
+   1-CLICK APK PROJECT ZIP PACKAGER (Uses JSZip + Real GitHub Actions CI APK)
+   ============================================================================ */
+const ApkBuilder = {
+  async buildZip(variant = 'admin') {
+    if (typeof JSZip === 'undefined') {
+      UI.toast('Chưa tải được thư viện JSZip. Kiểm tra kết nối mạng!', 'error');
+      return;
+    }
+    const isAdmin = variant === 'admin';
+    if (!isAdmin && !Store.bundledKhachHtml) {
+      UI.toast('Hãy bấm "Chọn file naunau_khach.html" trước để đóng gói đúng App Khách!', 'warn');
+      return;
+    }
+
+    UI.toast('Đang tạo dự án đóng gói APK hoàn chỉnh...', 'info');
+    const cfg = Store.remoteConfig;
+    const pkgId = isAdmin ? cfg.adminPackageId : cfg.mainPackageId;
+    const appName = isAdmin ? 'Nấu Nấu Admin' : 'Nấu Nấu';
+    const shortName = isAdmin ? 'Nấu Admin' : 'Nấu Nấu';
+    const theme = isAdmin ? '#059669' : '#ea580c';
+    const bg = isAdmin ? '#020617' : '#fff9f3';
+
+    let htmlContent = isAdmin ? window.__ADMIN_PRISTINE_SOURCE__ : Store.bundledKhachHtml;
+    if (!isAdmin) {
+      // Bake latest remoteConfig (including APK link, multiplier, whitelist mode) directly into customer index.html!
+      htmlContent = htmlContent.replace(
+        'window.__NAUNAU_BAKED_CONFIG__ = null; /*__BAKED_CUSTOMER_CONFIG__*/',
+        `window.__NAUNAU_BAKED_CONFIG__ = ${JSON.stringify(cfg)}; /*__BAKED_CUSTOMER_CONFIG__*/`
+      );
+    }
+
+    const zip = new JSZip();
+    const www = zip.folder('www');
+    www.file('index.html', htmlContent);
+    www.file('manifest.json', JSON.stringify({
+      name: appName, short_name: shortName, start_url: './', display: 'standalone', orientation: 'portrait',
+      background_color: bg, theme_color: theme, lang: 'vi',
+      icons: [
+        { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+        { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+      ]
+    }, null, 2));
+    www.file('sw.js', `const CACHE = 'naunau-${variant}-v${cfg.version}';
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html']).catch(() => {}))); });
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', e => { if (e.request.method === 'GET') e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });`);
+
+    const icon192 = await BrandArt.makeIconBlob(isAdmin ? 'admin' : 'main', 192);
+    const icon512 = await BrandArt.makeIconBlob(isAdmin ? 'admin' : 'main', 512);
+    www.file('icon-192.png', icon192);
+    www.file('icon-512.png', icon512);
+
+    // Capacitor Android project descriptors
+    zip.file('capacitor.config.json', JSON.stringify({
+      appId: pkgId, appName: appName, webDir: 'www',
+      android: { backgroundColor: bg }
+    }, null, 2));
+
+    zip.file('package.json', JSON.stringify({
+      name: isAdmin ? 'naunau-admin' : 'naunau-khach',
+      version: cfg.version,
+      description: `${appName} Mobile App`,
+      scripts: {
+        'android:init': 'npx cap add android',
+        'android:sync': 'npx cap sync android',
+        'android:open': 'npx cap open android'
+      },
+      dependencies: {
+        '@capacitor/core': '^6.1.0',
+        '@capacitor/android': '^6.1.0'
+      },
+      devDependencies: {
+        '@capacitor/cli': '^6.1.0'
+      }
+    }, null, 2));
+
+    // Real Automatic GitHub Actions Cloud APK Compiler (NO Android Studio needed locally!)
+    zip.folder('.github').folder('workflows').file('build-apk.yml', `name: Build ${shortName} APK (Real Android APK)
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Capacitor & Generate Android Project
+        run: |
+          npm install
+          npx cap add android || true
+          npx cap sync android
+
+      - name: Build Installable Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Real .APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${isAdmin ? 'NauNau-Admin' : 'NauNau-Khach'}-v${cfg.version}-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+`);
+
+    zip.file('HUONG_DAN_BUILD_APK.md', `# Hướng Dẫn Xuất File .APK Thật — ${appName}
+
+Gói dự án này đã đóng gói sẵn toàn bộ mã nguồn, icon PNG 512px, manifest PWA, cấu hình Capacitor và **GitHub Actions Workflow** tự động biên dịch file \`.apk\` thật mà không cần cài Android Studio nặng máy!
+
+## Cách 1 — Tự động Build APK miễn phí qua GitHub Actions (Khuyên dùng)
+1. Tạo 1 repository mới trên **GitHub.com**.
+2. Giải nén file ZIP này và tải toàn bộ file lên repository (bao gồm thư mục \`.github/workflows/build-apk.yml\`).
+3. Vào tab **Actions** trên GitHub → đợi khoảng 3–4 phút để máy chủ biên dịch xong.
+4. Nhấn vào mục **Artifacts** → tải trực tiếp file **app-debug.apk** thật về điện thoại Android để cài!
+
+## Cách 2 — Đóng gói nhanh qua PWABuilder (1 phút)
+1. Kéo thả thư mục \`www/\` lên **app.netlify.com/drop** để có đường dẫn HTTPS miễn phí.
+2. Mở **pwabuilder.com** → dán link HTTPS → chọn **Package for Stores → Android → Download .APK**.
+
+## Cách 3 — Chạy tại máy bằng lệnh Capacitor
+\`\`\`bash
+npm install
+npx cap add android
+npx cap sync android
+cd android && ./gradlew assembleDebug
+\`\`\`
+File APK xuất ra tại: \`android/app/build/outputs/apk/debug/app-debug.apk\`
+`);
+
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const filename = isAdmin ? `NauNau_Admin_APK_Project_v${cfg.version}.zip` : `NauNau_Khach_APK_Project_v${cfg.version}.zip`;
+    Utils.downloadBlob(filename, blob);
+    SFX.play('A5', '8n');
+    Store.log(`Đã xuất gói ZIP đóng gói APK: ${filename}`);
+    UI.toast(`Đã tải ${filename}! Upload lên GitHub là tự xuất .APK thật.`, 'success');
+    Views.render();
+  }
+};
+
+/* Executive Views */
+const Views = {
+  render() {
+    const root = document.getElementById('admin-root'); if (!root) return;
+    if (!Store.unlocked) { root.innerHTML = this.pinGate(); return; }
+
+    let body = '';
+    if (Store.tab === 'overview') body = this.overview();
+    else if (Store.tab === 'users') body = this.users();
+    else if (Store.tab === 'content') body = this.content();
+    else if (Store.tab === 'build') body = this.build();
+    else if (Store.tab === 'system') body = this.system();
+
+    root.innerHTML = `<div class="mobile-scroll flex-1 p-4 space-y-3.5 anim-pop">${body}</div>${this.nav()}`;
+    if (Store.tab === 'overview') setTimeout(() => this.drawWeeklyChart(), 40);
+  },
+
+  pinGate() {
+    return `
+      <div class="flex-1 flex flex-col justify-between p-5 bg-gradient-to-b from-emerald-950 via-teal-950 to-slate-950">
+        <div class="pt-6 text-center space-y-2">
+          <div class="w-24 h-24 mx-auto drop-shadow-2xl">${BrandArt.logoSVG('admin', 96)}</div>
+          <h1 class="font-display text-3xl font-extrabold text-emerald-300">Nấu Nấu Admin</h1>
+          <p class="text-xs text-emerald-100/75">Bảng Quản Trị & Trung Tâm Xuất APK</p>
+        </div>
+        <div class="p-4 rounded-[28px] bg-slate-900/95 border border-emerald-500/30 shadow-2xl space-y-3 mb-4">
+          <input id="pin-in" type="password" maxlength="6" placeholder="Nhập mã PIN quản trị (1234)" onkeydown="if(event.key==='Enter') UI.unlock()"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-emerald-700/60 text-center text-base font-extrabold tracking-widest text-emerald-300 outline-none focus:ring-2 focus:ring-emerald-400" />
+          <button onclick="UI.unlock()" class="tap-btn w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-xs shadow-lg">Mở khóa Quản Trị</button>
+          <p class="text-[10px] text-center text-slate-400">PIN khởi tạo: <b>1234</b> (có thể đổi trong mục Hệ thống)</p>
+        </div>
+      </div>`;
+  },
+
+  nav() {
+    const tabs = [
+      { id: 'overview', icon: 'fa-chart-line', lbl: 'Tổng quan' },
+      { id: 'users', icon: 'fa-users-gear', lbl: 'Khách', badge: Store.pendingRequests.length },
+      { id: 'content', icon: 'fa-utensils', lbl: 'Nội dung' },
+      { id: 'build', icon: 'fa-brands fa-android', lbl: 'Xuất APK', raw: true },
+      { id: 'system', icon: 'fa-sliders', lbl: 'Hệ thống' }
+    ];
+    return `
+      <nav class="shrink-0 bg-slate-900/95 border-t border-emerald-900/50 px-2 pt-1.5 pb-2 grid grid-cols-5 gap-1">
+        ${tabs.map(t => {
+          const act = Store.tab === t.id;
+          return `<button onclick="Store.tab='${t.id}'; SFX.play('D5'); Views.render();" class="tap-btn flex flex-col items-center py-1 rounded-2xl ${act ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400'}">
+            <span class="relative"><i class="${t.raw ? t.icon : `fa-solid ${t.icon}`} text-[15px]"></i>${t.badge ? `<span class="absolute -top-1.5 -right-2 px-1 rounded-full bg-amber-500 text-slate-950 text-[9px] font-extrabold leading-tight">${t.badge}</span>` : ''}</span>
+            <span class="text-[9px] font-bold mt-0.5">${t.lbl}</span>
+          </button>`;
+        }).join('')}
+      </nav>`;
+  },
+
+  overview() {
+    const totalCoins = Store.accounts.reduce((a, b) => a + (b.coins || 0), 0);
+    const cfg = Store.remoteConfig;
+    return `
+      <div class="grid grid-cols-2 gap-2.5 tabular-nums">
+        <div class="p-3.5 rounded-3xl bg-slate-900 border border-emerald-800/50"><div class="text-[10px] text-emerald-300 font-bold">Thành viên</div><div class="font-display text-3xl font-extrabold mt-0.5">${Store.accounts.length}</div></div>
+        <div class="p-3.5 rounded-3xl bg-slate-900 border border-amber-700/50"><div class="text-[10px] text-amber-300 font-bold">Chờ duyệt</div><div class="font-display text-3xl font-extrabold text-amber-300 mt-0.5">${Store.pendingRequests.length}</div></div>
+        <div class="p-3.5 rounded-3xl bg-slate-900 border border-sky-800/50"><div class="text-[10px] text-sky-300 font-bold">Whitelist</div><div class="font-display text-3xl font-extrabold text-sky-300 mt-0.5">${Store.whitelist.length}</div></div>
+        <div class="p-3.5 rounded-3xl bg-slate-900 border border-violet-800/50"><div class="text-[10px] text-violet-300 font-bold">Xu lưu hành</div><div class="font-display text-2xl font-extrabold text-violet-300 mt-1">${totalCoins.toLocaleString('vi-VN')}</div></div>
+      </div>
+
+      <!-- Canvas Activity Chart -->
+      <div class="p-3.5 rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
+        <div class="flex justify-between items-center"><span class="text-xs font-extrabold text-emerald-300">Lượt nấu 7 ngày gần đây</span><span class="text-[10px] text-emerald-400 font-bold">▲ +18%</span></div>
+        <canvas id="weekly-chart" class="w-full h-28 block"></canvas>
+      </div>
+
+      <!-- Remote Event Multiplier -->
+      <div class="p-3.5 rounded-3xl bg-slate-900 border border-emerald-800/50 space-y-2.5">
+        <div class="text-xs font-extrabold text-amber-300"><i class="fa-solid fa-bolt mr-1"></i>Điều khiển sự kiện App Khách (Trực tiếp)</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          ${[1, 1.5, 2].map(m => `<button onclick="Store.remoteConfig.coinMultiplier=${m}; Sync.pushConfig(); Store.log('Đặt hệ số thưởng x${m} Xu'); UI.toast('Đã bật sự kiện x${m} Xu trên App Khách!', 'success'); Views.render();" class="tap-btn py-2 rounded-xl text-xs font-extrabold ${cfg.coinMultiplier === m ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">x${m} Xu</button>`).join('')}
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-[11px] font-bold">Thưởng điểm danh ngày:</span>
+          <div class="flex items-center gap-1.5">
+            <input id="cfg-daily" type="number" value="${cfg.dailyBonus}" class="w-16 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-center text-xs font-bold" />
+            <button onclick="Store.remoteConfig.dailyBonus=Math.max(5,Number(document.getElementById('cfg-daily').value)||30); Sync.pushConfig(); UI.toast('Đã đồng bộ quà điểm danh!', 'success');" class="tap-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[10px] font-extrabold">Lưu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Push Broadcast Banner -->
+      <div class="p-3.5 rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
+        <div class="text-xs font-extrabold text-emerald-300"><i class="fa-solid fa-bullhorn mr-1"></i>Phát Banner tới mọi App Khách</div>
+        <textarea id="bc-txt" rows="2" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">${Utils.esc(Store.announcement.text)}</textarea>
+        <div class="flex gap-1.5">
+          <select id="bc-color" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-[11px] font-bold">
+            <option value="orange" ${Store.announcement.color === 'orange' ? 'selected' : ''}>Cam ấm</option>
+            <option value="emerald" ${Store.announcement.color === 'emerald' ? 'selected' : ''}>Xanh sự kiện</option>
+            <option value="rose" ${Store.announcement.color === 'rose' ? 'selected' : ''}>Đỏ nổi bật</option>
+          </select>
+          <button onclick="UI.pushBanner()" class="tap-btn flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Phát ngay</button>
+        </div>
+      </div>`;
+  },
+
+  drawWeeklyChart() {
+    const c = document.getElementById('weekly-chart'); if (!c) return;
+    const rect = c.getBoundingClientRect(); c.width = Math.max(280, rect.width * 2); c.height = 224;
+    const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
+    const max = Math.max(...Store.weeklyStats.map(s => s.cooks), 100);
+    const bw = (c.width - 40) / Store.weeklyStats.length;
+    Store.weeklyStats.forEach((s, i) => {
+      const h = (s.cooks / max) * (c.height - 64);
+      const x = 20 + i * bw + 8, y = c.height - 34 - h, w = bw - 16;
+      const g = ctx.createLinearGradient(0, y, 0, c.height - 34);
+      g.addColorStop(0, '#34d399'); g.addColorStop(1, '#065f46');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill();
+      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 20px "Be Vietnam Pro", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(s.day, x + w / 2, c.height - 8);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 18px "Be Vietnam Pro", sans-serif';
+      ctx.fillText(String(s.cooks), x + w / 2, y - 8);
+    });
+  },
+
+  users() {
+    const q = Utils.norm(Store.userQuery);
+    const list = Store.accounts.filter(a => {
+      if (Store.userFilter === 'banned' && !a.banned) return false;
+      if (Store.userFilter === 'active' && a.banned) return false;
+      return !q || Utils.norm(`${a.name} ${a.contact}`).includes(q);
+    });
+    return `
+      <!-- Whitelist Toggle -->
+      <div class="p-3.5 rounded-3xl bg-slate-900 border border-emerald-800/50 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-extrabold text-emerald-300">Bắt buộc duyệt Whitelist</div>
+          <div class="text-[10px] text-slate-400">Bật để chỉ Gmail/SĐT được duyệt mới đăng ký</div>
+        </div>
+        <button onclick="Store.remoteConfig.requireWhitelist=!Store.remoteConfig.requireWhitelist; Sync.pushConfig(); Views.render();"
+          class="tap-btn px-3 py-1.5 rounded-full text-[10px] font-extrabold ${Store.remoteConfig.requireWhitelist ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-300'}">${Store.remoteConfig.requireWhitelist ? 'ĐANG BẬT' : 'ĐANG TẮT'}</button>
+      </div>
+
+      <!-- Add Whitelist -->
+      <div class="p-3.5 rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
+        <div class="text-xs font-extrabold text-white">Thêm Gmail / SĐT vào Whitelist</div>
+        <input id="wl-contact" type="text" placeholder="VD: khach@gmail.com hoặc 0912345678" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
+        <button onclick="UI.addWhitelist()" class="tap-btn w-full py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">+ Cấp phép ngay</button>
+      </div>
+
+      <!-- Pending Approvals -->
+      ${Store.pendingRequests.length ? `
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold text-amber-300">Chờ phê duyệt (${Store.pendingRequests.length})</div>
+          ${Store.pendingRequests.map(r => `
+            <div class="p-3 rounded-2xl bg-slate-900 border border-amber-500/40 flex items-center justify-between gap-2">
+              <div class="min-w-0"><div class="text-xs font-bold truncate">${Utils.esc(r.name)}</div><div class="text-[10px] text-amber-300 truncate">${Utils.esc(r.contact)}</div></div>
+              <div class="flex gap-1.5 shrink-0">
+                <button onclick="UI.approveReq('${r.id}')" class="tap-btn px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-[10px] font-extrabold">Duyệt</button>
+                <button onclick="Store.pendingRequests=Store.pendingRequests.filter(x=>x.id!=='${r.id}'); Views.render();" class="tap-btn px-2 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 text-[10px] font-bold">Xóa</button>
+              </div>
+            </div>`).join('')}
+        </div>` : ''}
+
+      <!-- Accounts Filter & Coins Control -->
+      <div class="space-y-2">
+        <div class="text-xs font-extrabold text-slate-200">Khách hàng (${list.length})</div>
+        <div class="flex gap-1.5">
+          <input type="text" value="${Utils.esc(Store.userQuery)}" oninput="Store.userQuery=this.value; Views.render();" placeholder="Tìm tên hoặc liên hệ..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs" />
+          <select onchange="Store.userFilter=this.value; Views.render();" class="px-2 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold">
+            <option value="all" ${Store.userFilter === 'all' ? 'selected' : ''}>Tất cả</option>
+            <option value="active" ${Store.userFilter === 'active' ? 'selected' : ''}>Hoạt động</option>
+            <option value="banned" ${Store.userFilter === 'banned' ? 'selected' : ''}>Đã khóa</option>
+          </select>
+        </div>
+        ${list.map(a => `
+          <div class="p-3 rounded-2xl bg-slate-900 border ${a.banned ? 'border-rose-600/60' : 'border-slate-800'} space-y-2">
+            <div class="flex justify-between items-center gap-2">
+              <div class="min-w-0"><div class="text-xs font-extrabold truncate">${Utils.esc(a.name)} ${a.banned ? '<span class="text-rose-400">[KHÓA]</span>' : ''}</div><div class="text-[10px] text-slate-400 truncate">${Utils.esc(a.contact)} • ${Utils.esc(a.title || '')}</div></div>
+              <span class="px-2 py-0.5 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-extrabold tabular-nums">${a.coins || 0} Xu</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1">
+              <button onclick="UI.editCoins('${a.id}', 50)" class="tap-btn py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">+50</button>
+              <button onclick="UI.editCoins('${a.id}', 200)" class="tap-btn py-1.5 rounded-lg bg-amber-500/20 text-amber-300 text-[10px] font-bold">+200</button>
+              <button onclick="UI.editCoins('${a.id}', -50)" class="tap-btn py-1.5 rounded-lg bg-slate-800 text-slate-300 text-[10px] font-bold">-50</button>
+              <button onclick="UI.toggleBan('${a.id}')" class="tap-btn py-1.5 rounded-lg ${a.banned ? 'bg-sky-500/20 text-sky-300' : 'bg-rose-500/20 text-rose-300'} text-[10px] font-bold">${a.banned ? 'Mở' : 'Khóa'}</button>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  },
+
+  content() {
+    return `
+      <!-- Push Exclusive Recipe -->
+      <div class="p-3.5 rounded-3xl bg-slate-900 border border-emerald-800/50 space-y-2">
+        <div class="text-xs font-extrabold text-emerald-300"><i class="fa-solid fa-plus-circle mr-1"></i>Đăng món độc quyền lên App Khách</div>
+        <input id="rec-name" type="text" placeholder="Tên món ăn (VD: Lẩu Gà Lá É Đà Lạt)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="rec-cat" class="px-2 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs">
+            <option>Món Gà & Vịt</option><option>Cá & Thủy Sản</option><option>Thịt Heo</option><option>Hải Sản</option><option>Súp, Canh & Lẩu</option><option>Cơm, Phở & Bún</option><option>Eat Clean</option><option>Bánh & Tráng Miệng</option>
+          </select>
+          <input id="rec-coins" type="number" value="80" placeholder="Xu thưởng" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
+        </div>
+        <textarea id="rec-steps" rows="2" placeholder="Các bước nấu (mỗi bước 1 dòng)..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs"></textarea>
+        <button onclick="UI.publishRecipe()" class="tap-btn w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Xuất bản ngay sang App Khách</button>
+      </div>
+
+      <!-- Push Kitchen Tip -->
+      <div class="p-3.5 rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
+        <div class="text-xs font-extrabold text-amber-300"><i class="fa-solid fa-lightbulb mr-1"></i>Thêm mẹo vặt bếp</div>
+        <input id="tip-title" type="text" placeholder="Tiêu đề mẹo" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
+        <input id="tip-body" type="text" placeholder="Nội dung ngắn gọn..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
+        <button onclick="UI.publishTip()" class="tap-btn w-full py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">Gửi mẹo bếp</button>
+      </div>
+
+      <!-- Moderate Posts -->
+      <div class="space-y-2">
+        <div class="text-xs font-extrabold text-slate-300">Kiểm duyệt Khoe món (${Store.communityPosts.length})</div>
+        ${Store.communityPosts.map(p => `
+          <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 flex justify-between items-center gap-2">
+            <div class="min-w-0"><div class="text-xs font-bold truncate">${Utils.esc(p.authorName)} • <span class="text-emerald-400">AI ${p.score}đ</span></div><div class="text-[10px] text-slate-400 truncate">${Utils.esc(p.caption)}</div></div>
+            <button onclick="Store.communityPosts=Store.communityPosts.filter(x=>x.id!=='${p.id}'); Sync.deletePost('${p.id}'); Views.render();" class="tap-btn px-2.5 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 text-[10px] font-bold">Xóa</button>
+          </div>`).join('')}
+      </div>`;
+  },
+
+  build() {
+    const c = Store.remoteConfig;
+    const qrTarget = Utils.isHttp(c.mainApkUrl) ? c.mainApkUrl : (Utils.isHttp(c.webPwaUrl) ? c.webPwaUrl : 'https://naunau.vn');
+    setTimeout(() => {
+      const box = document.getElementById('admin-qr');
+      if (box && typeof QRCode !== 'undefined') { try { box.innerHTML = ''; new QRCode(box, { text: qrTarget, width: 120, height: 120, colorDark: '#064e3b', colorLight: '#ffffff' }); } catch (e) {} }
+    }, 60);
+
+    return `
+      <!-- 1-Click Complete APK Project ZIP Packager -->
+      <div class="p-4 rounded-3xl bg-gradient-to-br from-emerald-950 to-slate-900 border border-emerald-600/50 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-2xl bg-emerald-500 text-slate-950 flex items-center justify-center text-lg shadow"><i class="fa-brands fa-android"></i></span>
+          <div>
+            <h3 class="font-display text-base font-extrabold text-emerald-300 leading-tight">Xưởng Đóng Gói APK Tự Động</h3>
+            <p class="text-[10px] text-slate-300">Tạo gói ZIP kèm GitHub CI tự biên dịch <b>.APK thật</b></p>
+          </div>
+        </div>
+
+        <button onclick="UI.pickKhachHtml()" class="tap-btn w-full py-2.5 px-3 rounded-2xl bg-slate-950 border border-dashed ${Store.bundledKhachHtml ? 'border-emerald-400 text-emerald-300' : 'border-amber-400/70 text-amber-300'} text-xs font-bold flex items-center justify-center gap-2">
+          <i class="fa-solid fa-file-code"></i>
+          <span class="truncate">${Store.bundledKhachHtml ? `Đã nạp: ${Utils.esc(Store.bundledKhachName)}` : '1. Chọn file naunau_khach.html để nhúng'}</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="ApkBuilder.buildZip('customer')" class="tap-btn p-2.5 rounded-2xl bg-gradient-to-br from-orange-600 to-amber-500 text-white text-[11px] font-extrabold text-center shadow">
+            <div class="w-9 h-9 mx-auto mb-1">${BrandArt.logoSVG('main', 36)}</div>
+            Xuất ZIP APK<br/><span class="text-[9px] opacity-90">App Khách</span>
+          </button>
+          <button onclick="ApkBuilder.buildZip('admin')" class="tap-btn p-2.5 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white text-[11px] font-extrabold text-center shadow">
+            <div class="w-9 h-9 mx-auto mb-1">${BrandArt.logoSVG('admin', 36)}</div>
+            Xuất ZIP APK<br/><span class="text-[9px] opacity-90">App Admin</span>
+          </button>
+        </div>
+
+        <div class="text-[10px] text-slate-300 bg-slate-950/70 p-2.5 rounded-2xl leading-relaxed">
+          <b>Vì sao dùng ZIP + GitHub Actions?</b> Trình duyệt web không có trình biên dịch Java/Android SDK để tự sinh nhị phân <code>.apk</code>. File ZIP xuất ra đã chứa sẵn <code>.github/workflows/build-apk.yml</code> — chỉ cần đưa lên GitHub là máy chủ tự build ra file <b>app-debug.apk thật</b> miễn phí trong 3 phút!
+        </div>
+      </div>
+
+      <!-- Hosted APK URLs & Package Config -->
+      <div class="p-3.5 rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
+        <div class="text-xs font-extrabold text-emerald-300">Gắn Link Tải .APK Thật & Package ID</div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="b-ver" type="text" value="${Utils.esc(c.version)}" placeholder="Version (3.0.0)" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
+          <input id="b-main-pkg" type="text" value="${Utils.esc(c.mainPackageId)}" placeholder="vn.naunau.khach" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-[11px]" />
+        </div>
+        <input id="b-main-apk" type="url" value="${Utils.esc(c.mainApkUrl)}" placeholder="Link tải App Khách (.apk) — https://..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
+        <input id="b-admin-apk" type="url" value="${Utils.esc(c.adminApkUrl)}" placeholder="Link tải App Admin (.apk) — https://..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
+        <input id="b-web-url" type="url" value="${Utils.esc(c.webPwaUrl)}" placeholder="Link web PWA HTTPS (tạo QR)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
+        <button onclick="UI.saveBuildConfig()" class="tap-btn w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Lưu & Đồng bộ Link sang App Khách</button>
+      </div>
+
+      <!-- QR Code Preview -->
+      <div class="p-3.5 rounded-3xl bg-slate-900 border border-slate-800 text-center space-y-2">
+        <div class="text-xs font-bold text-slate-300">Mã QR cài đặt hiện tại</div>
+        <div id="admin-qr" class="flex justify-center min-h-[130px] items-center"></div>
+        <div class="text-[10px] text-slate-400 break-all">${Utils.esc(qrTarget)}</div>
+      </div>`;
+  },
+
+  system() {
+    const c = Store.remoteConfig;
+    return `
+      <!-- Maintenance Switch -->
+      <div class="p-3.5 rounded-3xl bg-slate-900 border ${c.maintenance ? 'border-rose-500/60' : 'border-slate-800'} space-y-2">
+        <div class="flex items-center justify-between">
+          <div><div class="text-xs font-extrabold text-white">Chế độ bảo trì App Khách</div><div class="text-[10px] text-slate-400">Hiển thị màn hình tạm nghỉ trên mọi máy</div></div>
+          <button onclick="Store.remoteConfig.maintenance=!Store.remoteConfig.maintenance; Sync.pushConfig(); Store.log('Đổi chế độ bảo trì'); Views.render();" class="tap-btn px-3 py-1.5 rounded-full text-[10px] font-extrabold ${c.maintenance ? 'bg-rose-500 text-white' : 'bg-slate-700 text-slate-300'}">${c.maintenance ? 'ĐANG BẬT' : 'TẮT'}</button>
+        </div>
+        <input id="maint-msg-in" type="text" value="${Utils.esc(c.maintenanceMsg)}" onchange="Store.remoteConfig.maintenanceMsg=this.value; Sync.pushConfig();" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
+      </div>
+
+      <!-- PIN Settings -->
+      <div class="p-3.5 rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
+        <div class="text-xs font-extrabold">Bảo mật PIN Quản Trị</div>
+        <div class="flex gap-2">
+          <input id="new-pin" type="password" maxlength="6" placeholder="PIN mới (4–6 ký tự)" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
+          <button onclick="UI.changePin()" class="tap-btn px-4 py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-extrabold">Lưu</button>
+        </div>
+        <button onclick="Store.unlocked=false; Views.render();" class="tap-btn w-full py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Khóa ứng dụng ngay</button>
+      </div>
+
+      <!-- Backup / Restore JSON -->
+      <div class="p-3.5 rounded-3xl bg-slate-900 border border-slate-800 space-y-2">
+        <div class="text-xs font-extrabold text-emerald-300">Sao lưu & Phục hồi dữ liệu</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="UI.exportBackup()" class="tap-btn py-2.5 rounded-xl bg-slate-800 text-emerald-300 text-[11px] font-bold border border-emerald-800/50">Tải file sao lưu .JSON</button>
+          <button onclick="document.getElementById('backup-import-input').click()" class="tap-btn py-2.5 rounded-xl bg-slate-800 text-sky-300 text-[11px] font-bold border border-sky-800/50">Nhập file .JSON</button>
+        </div>
+      </div>
+
+      <!-- Audit Log -->
+      <div class="p-3.5 rounded-3xl bg-slate-900 border border-slate-800 space-y-1.5">
+        <div class="text-xs font-extrabold text-slate-300">Nhật ký thao tác (${Store.auditLog.length})</div>
+        <div class="space-y-1 max-h-48 mobile-scroll">
+          ${Store.auditLog.map(l => `<div class="text-[10px] text-slate-400 flex gap-2"><span class="text-emerald-400 font-bold tabular-nums shrink-0">${l.time}</span><span>${Utils.esc(l.msg)}</span></div>`).join('')}
+        </div>
+      </div>`;
+  }
+};
+
+/* Admin Controller */
+const UI = {
+  toast(msg, type = 'info') {
+    const l = document.getElementById('toast-layer'); if (!l) return;
+    const c = { success: 'bg-emerald-500 text-slate-950', error: 'bg-rose-600 text-white', warn: 'bg-amber-400 text-slate-950', info: 'bg-slate-800 text-white border border-emerald-700/50' };
+    const el = document.createElement('div'); el.className = `px-3.5 py-2.5 rounded-2xl shadow-xl text-[11px] font-extrabold anim-pop ${c[type] || c.info}`;
+    el.textContent = msg; l.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 250); }, 2800);
+  },
+  updateSyncUI() {
+    const lbl = Store.syncMode === 'cloud' ? 'Cloud Live' : 'Tab Sync';
+    const d = document.getElementById('adm-sync-label'); if (d) d.textContent = `Admin • ${lbl}`;
+    const p = document.getElementById('desk-sync-pill'); if (p) p.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>${lbl} • ${Store.syncEvents} lượt</span>`;
+  },
+  unlock() {
+    const v = String(document.getElementById('pin-in')?.value || '');
+    if (v !== Store.pin) { SFX.play('C3', '16n'); return this.toast('Sai mã PIN quản trị!', 'error'); }
+    Store.unlocked = true; SFX.play('A5', '8n'); Views.render();
+  },
+  addWhitelist() {
+    const c = String(document.getElementById('wl-contact')?.value || '').trim(); if (!c) return this.toast('Nhập Gmail hoặc SĐT!', 'warn');
+    if (Store.whitelist.some(w => Utils.normId(w.contact) === Utils.normId(c))) return this.toast('Đã có sẵn trong Whitelist!', 'info');
+    Store.whitelist.unshift({ id: `wl_${Date.now()}`, contact: c, note: 'Chủ app thêm', addedAt: Utils.nowTime() });
+    Sync.pushWhitelist(); Store.log(`Đã cấp phép Whitelist: ${c}`); SFX.play('G5'); this.toast(`Đã duyệt ${c}!`, 'success'); Views.render();
+  },
+  approveReq(id) {
+    const idx = Store.pendingRequests.findIndex(r => r.id === id); if (idx === -1) return;
+    const req = Store.pendingRequests.splice(idx, 1)[0];
+    Store.whitelist.unshift({ id: `wl_${Date.now()}`, contact: req.contact, note: `Duyệt: ${req.name}`, addedAt: Utils.nowTime() });
+    Sync.pushWhitelist(); Store.log(`Duyệt yêu cầu của ${req.contact}`); SFX.play('A5'); this.toast(`Đã duyệt ${req.contact}!`, 'success'); Views.render();
+  },
+  editCoins(uid, delta) {
+    const a = Store.accounts.find(x => x.id === uid); if (!a) return;
+    a.coins = Math.max(0, (a.coins || 0) + delta);
+    Sync.pushAccount(a); Store.log(`${delta >= 0 ? 'Tặng' : 'Trừ'} ${Math.abs(delta)} Xu cho ${a.name}`);
+    SFX.play('B5'); this.toast(`Đã cập nhật Xu cho ${a.name} (${a.coins} Xu)`, 'success'); Views.render();
+  },
+  toggleBan(uid) {
+    const a = Store.accounts.find(x => x.id === uid); if (!a) return;
+    a.banned = !a.banned; Sync.pushAccount(a); Store.log(`${a.banned ? 'Khóa' : 'Mở khóa'} ${a.name}`); Views.render();
+  },
+  pushBanner() {
+    const text = String(document.getElementById('bc-txt')?.value || '').trim();
+    const color = document.getElementById('bc-color')?.value || 'orange';
+    if (!text) return this.toast('Nhập nội dung thông báo!', 'warn');
+    Store.announcement = { id: `ann_${Date.now()}`, text, color };
+    Sync.pushAnnouncement(); Store.log('Đã phát banner thông báo toàn hệ thống'); SFX.play('G5'); this.toast('Đã gửi thông báo tới mọi App Khách!', 'success');
+  },
+  publishRecipe() {
+    const name = String(document.getElementById('rec-name')?.value || '').trim(); if (!name) return this.toast('Nhập tên món ăn!', 'warn');
+    const rec = {
+      id: `adm_${Date.now()}`, name, category: document.getElementById('rec-cat')?.value || 'Món Gà & Vịt',
+      coinsReward: Number(document.getElementById('rec-coins')?.value) || 80, region: 'Độc Quyền Bếp',
+      steps: String(document.getElementById('rec-steps')?.value || '').split('\n').filter(Boolean).map((d, i) => ({ title: `Bước ${i + 1}`, heat: 2, desc: d, timerSec: 240, sound: 'sizzle' }))
+    };
+    Sync.pushCustomRecipe(rec); Store.log(`Đăng món độc quyền: ${name}`); SFX.play('A5', '8n'); this.toast(`Đã đẩy "${name}" lên App Khách!`, 'success'); Views.render();
+  },
+  publishTip() {
+    const title = String(document.getElementById('tip-title')?.value || '').trim();
+    const body = String(document.getElementById('tip-body')?.value || '').trim();
+    if (!title || !body) return this.toast('Điền đủ tiêu đề & nội dung!', 'warn');
+    Sync.send('TIP_ADD', { id: `tip_${Date.now()}`, cat: 'Chủ App Mách', title, body });
+    Store.log(`Đã gửi mẹo bếp: ${title}`); this.toast('Đã đồng bộ mẹo vặt sang App Khách!', 'success');
+  },
+  pickKhachHtml() { document.getElementById('bundle-khach-input').click(); },
+  saveBuildConfig() {
+    Store.remoteConfig.version = String(document.getElementById('b-ver')?.value || '3.0.0').trim();
+    Store.remoteConfig.mainPackageId = String(document.getElementById('b-main-pkg')?.value || 'vn.naunau.khach').trim();
+    Store.remoteConfig.mainApkUrl = String(document.getElementById('b-main-apk')?.value || '').trim();
+    Store.remoteConfig.adminApkUrl = String(document.getElementById('b-admin-apk')?.value || '').trim();
+    Store.remoteConfig.webPwaUrl = String(document.getElementById('b-web-url')?.value || '').trim();
+    Sync.pushConfig(); Store.log(`Cập nhật cấu hình APK v${Store.remoteConfig.version}`); SFX.play('A5');
+    this.toast('Đã lưu & đồng bộ Link tải APK sang App Khách!', 'success'); Views.render();
+  },
+  changePin() {
+    const np = String(document.getElementById('new-pin')?.value || '').trim();
+    if (np.length < 4) return this.toast('PIN tối thiểu 4 ký tự!', 'warn');
+    Store.pin = np; Store.log('Đã đổi mã PIN bảo mật'); this.toast('Đã đổi PIN thành công!', 'success');
+  },
+  exportBackup() {
+    const data = { whitelist: Store.whitelist, remoteConfig: Store.remoteConfig, announcement: Store.announcement, accounts: Store.accounts };
+    Utils.downloadBlob(`naunau_backup_${Store.remoteConfig.version}.json`, new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    this.toast('Đã tải file sao lưu JSON!', 'success');
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('bundle-khach-input')?.addEventListener('change', e => {
+    const f = e.target.files?.[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      Store.bundledKhachHtml = String(r.result || '');
+      Store.bundledKhachName = f.name;
+      UI.toast(`Đã nạp file ${f.name} sẵn sàng đóng gói ZIP APK!`, 'success');
+      Views.render();
+    };
+    r.readAsText(f);
+  });
+
+  document.getElementById('backup-import-input')?.addEventListener('change', e => {
+    const f = e.target.files?.[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (d.whitelist) Store.whitelist = d.whitelist;
+        if (d.remoteConfig) Store.remoteConfig = { ...Store.remoteConfig, ...d.remoteConfig };
+        if (d.announcement) Store.announcement = d.announcement;
+        if (d.accounts) Store.accounts = d.accounts;
+        Sync.pushWhitelist(); Sync.pushConfig(); Sync.pushAnnouncement();
+        UI.toast('Khôi phục & đồng bộ dữ liệu thành công!', 'success'); Views.render();
+      } catch (err) { UI.toast('File sao lưu không hợp lệ!', 'error'); }
+    };
+    r.readAsText(f);
+  });
+});
+
+window.addEventListener('load', () => {
+  const dl = document.getElementById('desk-admin-logo'); if (dl) dl.innerHTML = BrandArt.logoSVG('admin', 48);
+  BrandArt.makeIconBlob('admin', 192).then(b => {
+    const u = URL.createObjectURL(b); const l = document.getElementById('admin-icon-link'); if (l) l.href = u;
+  });
+  const clk = () => { const e = document.getElementById('adm-clock'); if (e) e.textContent = Utils.nowTime(); };
+  clk(); setInterval(clk, 30000);
+  Sync.init();
+  Views.render();
+});
+</script></body></html>
